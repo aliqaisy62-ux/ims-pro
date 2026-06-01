@@ -1,6 +1,7 @@
 import { Request, Response, NextFunction } from 'express'
 import jwt from 'jsonwebtoken'
 import { AuthUser } from '@ims-pro/types'
+import { JWT_SECRET } from '../config/env'
 
 export function verifyToken(req: Request, res: Response, next: NextFunction) {
   const authHeader = req.headers.authorization
@@ -9,7 +10,7 @@ export function verifyToken(req: Request, res: Response, next: NextFunction) {
   }
   const token = authHeader.slice(7)
   try {
-    const payload = jwt.verify(token, process.env.JWT_SECRET!) as {
+    const payload = jwt.verify(token, JWT_SECRET) as {
       sub: string
       role: string
       username: string

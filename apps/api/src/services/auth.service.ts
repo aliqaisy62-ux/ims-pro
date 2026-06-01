@@ -2,6 +2,7 @@ import bcrypt from 'bcryptjs'
 import jwt from 'jsonwebtoken'
 import { PrismaClient } from '@prisma/client'
 import { AuthUser } from '@ims-pro/types'
+import { JWT_SECRET, JWT_REFRESH_SECRET } from '../config/env'
 
 const prisma = new PrismaClient()
 
@@ -24,18 +25,18 @@ export async function validateCredentials(username: string, password: string): P
 export function generateAccessToken(user: AuthUser): string {
   return jwt.sign(
     { sub: user.id, role: user.role, username: user.username, name: user.name, language: user.language },
-    process.env.JWT_SECRET!,
+    JWT_SECRET,
     { expiresIn: '15m' }
   )
 }
 
 export function generateRefreshToken(userId: string): string {
-  return jwt.sign({ sub: userId }, process.env.JWT_REFRESH_SECRET!, { expiresIn: '7d' })
+  return jwt.sign({ sub: userId }, JWT_REFRESH_SECRET, { expiresIn: '7d' })
 }
 
 export function verifyRefreshToken(token: string): { sub: string } | null {
   try {
-    return jwt.verify(token, process.env.JWT_REFRESH_SECRET!) as { sub: string }
+    return jwt.verify(token, JWT_REFRESH_SECRET) as { sub: string }
   } catch {
     return null
   }
