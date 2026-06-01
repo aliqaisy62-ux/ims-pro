@@ -13,9 +13,9 @@ const router = Router()
 
 router.use(verifyToken)
 
-router.get('/', listInvoices)
+router.get('/', requireRole('ADMIN', 'MANAGER', 'ACCOUNTANT'), listInvoices)
 router.post('/', requireRole('MANAGER', 'ADMIN'), createInvoice)
-router.get('/:id', getInvoice)
+router.get('/:id', requireRole('ADMIN', 'MANAGER', 'ACCOUNTANT'), getInvoice)
 router.post('/:id/confirm', requireRole('MANAGER', 'ADMIN'), confirmInvoiceHandler)
 router.post('/:id/cancel', requireRole('MANAGER', 'ADMIN'), cancelInvoiceHandler)
 

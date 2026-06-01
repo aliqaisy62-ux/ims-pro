@@ -8,9 +8,9 @@ import { createSupplierSchema, updateSupplierSchema } from '../validators/suppli
 const router = Router()
 router.use(verifyToken)
 
-router.get('/', listSuppliers)
-router.get('/:id', getSupplier)
-router.get('/:id/statement', supplierStatement)
+router.get('/', requireRole('ADMIN', 'MANAGER', 'ACCOUNTANT'), listSuppliers)
+router.get('/:id', requireRole('ADMIN', 'MANAGER', 'ACCOUNTANT'), getSupplier)
+router.get('/:id/statement', requireRole('ADMIN', 'MANAGER', 'ACCOUNTANT'), supplierStatement)
 router.post('/', requireRole('ADMIN', 'MANAGER'), validateRequest(createSupplierSchema), addSupplier)
 router.put('/:id', requireRole('ADMIN', 'MANAGER'), validateRequest(updateSupplierSchema), editSupplier)
 router.delete('/:id', requireRole('ADMIN'), deleteSupplier)

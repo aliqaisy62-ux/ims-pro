@@ -1,5 +1,7 @@
 import 'dotenv/config'
-import express from 'express'
+// Validate required secrets before anything else — fails fast on misconfiguration.
+import './config/env'
+import express, { Request, Response, NextFunction } from 'express'
 import cors from 'cors'
 import helmet from 'helmet'
 import cookieParser from 'cookie-parser'
@@ -70,6 +72,27 @@ app.use('/api/stock', stockRouter)
 app.use('/api/cash-statement', cashStatementRouter)
 app.use('/api/settings', settingsRouter)
 app.use('/api/reports', reportsRouter)
+
+// 404 handler for unmatched routes
+app.use((_req, res) => {
+  res.status(404).json({ success: false, error: 'Not found' })
+})
+
+// Global error handler — must be registered after all routes.
+// Logs the failure and returns a generic message without leaking internals.
+app.use((err: Error, _req: Request, res: Response, _next: NextFunction) => {
+  logger.error('Unhandled request error', { message: err.message, stack: err.stack })
+  if (res.headersSent) return
+  res.status(500).json({ success: false, error: 'Internal server error' })
+})
+
+// Catch otherwise-unhandled async failures so the process stays alive and audited.
+process.on('unhandledRejection', (reason) => {
+  logger.error('Unhandled promise rejection', { reason })
+})
+process.on('uncaughtException', (err: Error) => {
+  logger.error('Uncaught exception', { message: err.message, stack: err.stack })
+})
 
 app.listen(PORT, () => {
   logger.info(`IMS-Pro API running on port ${PORT}`)

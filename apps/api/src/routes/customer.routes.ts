@@ -8,9 +8,9 @@ import { createCustomerSchema, updateCustomerSchema } from '../validators/custom
 const router = Router()
 router.use(verifyToken)
 
-router.get('/', listCustomers)
-router.get('/:id', getCustomer)
-router.get('/:id/statement', customerStatement)
+router.get('/', requireRole('ADMIN', 'MANAGER', 'STAFF', 'ACCOUNTANT', 'CASHIER'), listCustomers)
+router.get('/:id', requireRole('ADMIN', 'MANAGER', 'STAFF', 'ACCOUNTANT', 'CASHIER'), getCustomer)
+router.get('/:id/statement', requireRole('ADMIN', 'MANAGER', 'ACCOUNTANT'), customerStatement)
 router.post('/', requireRole('ADMIN', 'MANAGER', 'STAFF', 'ACCOUNTANT'), validateRequest(createCustomerSchema), addCustomer)
 router.put('/:id', requireRole('ADMIN', 'MANAGER', 'STAFF', 'ACCOUNTANT'), validateRequest(updateCustomerSchema), editCustomer)
 router.delete('/:id', requireRole('ADMIN'), deleteCustomer)
